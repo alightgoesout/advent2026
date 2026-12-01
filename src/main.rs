@@ -1,0 +1,20 @@
+mod day1;
+mod error;
+mod input;
+mod solution;
+
+pub(crate) use error::{error, Error};
+
+use crate::solution::Solution;
+pub(crate) type Result<T> = std::result::Result<T, Error>;
+
+fn main() -> Result<()> {
+	let day: u8 = std::env::args()
+		.nth(1)
+		.map(|arg| arg.parse())
+		.expect("Missing day")?;
+	match day {
+		1 => day1::Day1.execute(),
+		_ => Ok(()),
+	}
+}

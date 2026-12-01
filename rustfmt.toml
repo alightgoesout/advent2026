@@ -1,0 +1,4 @@
+unstable_features = true
+hard_tabs = true
+imports_granularity = "Module"
+group_imports = "StdExternalCrate"
