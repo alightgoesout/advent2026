@@ -5,7 +5,7 @@ mod solution;
 
 pub(crate) use error::{error, Error};
 
-use crate::solution::Solution;
+pub use crate::solution::Solution;
 pub(crate) type Result<T> = std::result::Result<T, Error>;
 
 fn main() -> Result<()> {
@@ -14,7 +14,7 @@ fn main() -> Result<()> {
 		.map(|arg| arg.parse())
 		.expect("Missing day")?;
 	match day {
-		1 => day1::Day1.execute(),
+		1 => day1::Day1::new()?.execute(),
 		_ => Ok(()),
 	}
 }
