@@ -16,7 +16,7 @@ fn main() -> Result<()> {
 		.expect("Missing day")?;
 	match day {
 		1 => day1::Day1::new()?.execute(),
-		2 => day2::Day2.execute(),
+		2 => day2::Day2::new().execute(),
 		_ => Ok(()),
 	}
 }
