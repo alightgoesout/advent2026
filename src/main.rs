@@ -1,4 +1,5 @@
 mod day1;
+mod day2;
 mod error;
 mod input;
 mod solution;
@@ -15,6 +16,7 @@ fn main() -> Result<()> {
 		.expect("Missing day")?;
 	match day {
 		1 => day1::Day1::new()?.execute(),
+		2 => day2::Day2.execute(),
 		_ => Ok(()),
 	}
 }
