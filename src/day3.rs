@@ -14,7 +14,9 @@ impl Solution for Day3 {
 	}
 
 	fn part_two(&self) -> crate::Result<String> {
-		todo!()
+		let forest = parse_forest::<141>(INPUT);
+		let squares = count_rotated_squares(&forest);
+		Ok(format!("Number of rotated squares in forest: {squares}"))
 	}
 }
 
@@ -34,6 +36,31 @@ fn count_squares<const N: usize>(forest: &Forest<N>) -> usize {
 					{
 						count += 1;
 					}
+				});
+			}
+		})
+	});
+
+	count
+}
+
+fn count_rotated_squares<const N: usize>(forest: &Forest<N>) -> usize {
+	let mut count = 0;
+
+	(0..N).for_each(|line| {
+		(0..N).for_each(|column| {
+			if forest[line][column] {
+				let max1 = (N - line).min(N - column);
+				(1..max1).for_each(|offset1| {
+					let max2 = (column + 1).min(N - line - offset1);
+					(0..max2).for_each(|offset2| {
+						if forest[line + offset2][column + offset1]
+							&& forest[line + offset1 + offset2][column + offset1 - offset2]
+							&& forest[line + offset1][column - offset2]
+						{
+							count += 1;
+						}
+					});
 				});
 			}
 		})
@@ -174,5 +201,47 @@ mod test {
 ",
 		);
 		assert_eq!(count_squares(&forest), 1);
+	}
+
+	#[test]
+	fn count_rotated_squares1() {
+		let forest = parse_forest::<5>(
+			b"\
+#...#
+.....
+.....
+.....
+#...#
+",
+		);
+		assert_eq!(count_rotated_squares(&forest), 1);
+	}
+
+	#[test]
+	fn count_rotated_squares2() {
+		let forest = parse_forest::<5>(
+			b"\
+.#...
+....#
+.....
+#....
+...#.
+",
+		);
+		assert_eq!(count_rotated_squares(&forest), 1);
+	}
+
+	#[test]
+	fn count_rotated_squares3() {
+		let forest = parse_forest::<5>(
+			b"\
+..#..
+.....
+#...#
+.....
+..#..
+",
+		);
+		assert_eq!(count_rotated_squares(&forest), 1);
 	}
 }
