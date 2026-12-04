@@ -1,6 +1,7 @@
 mod day1;
 mod day2;
 mod day3;
+mod day4;
 mod error;
 mod input;
 mod solution;
@@ -19,6 +20,7 @@ fn main() -> Result<()> {
 		1 => day1::Day1::new()?.execute(),
 		2 => day2::Day2::new().execute(),
 		3 => day3::Day3.execute(),
+		4 => day4::Day4.execute(),
 		_ => Ok(()),
 	}
 }
