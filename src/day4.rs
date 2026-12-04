@@ -1,4 +1,4 @@
-use std::collections::VecDeque;
+use std::io::{BufRead, BufReader};
 use std::str::FromStr;
 
 use crate::input::read_lines;
@@ -22,7 +22,12 @@ impl Solution for Day4 {
 	}
 
 	fn part_two(&self) -> Result<String> {
-		todo!()
+		let barcode = parse_barcode(INPUT)?;
+		let instructions = barcode.get_printing_instructions();
+		Ok(format!(
+			"Number of instructions to print barcode: {}",
+			instructions.len()
+		))
 	}
 }
 
@@ -36,61 +41,40 @@ enum Color {
 	Violet,
 }
 
-impl Color {
-	const fn all() -> [Color; 6] {
-		[
-			Color::Red,
-			Color::Orange,
-			Color::Yellow,
-			Color::Green,
-			Color::Blue,
-			Color::Violet,
-		]
-	}
-}
-
 #[derive(Debug, Clone, Eq, PartialEq)]
 struct Barcode(Vec<Option<Color>>);
 
 impl Barcode {
 	fn get_printing_instructions(&self) -> Vec<Color> {
-		let mut queue = VecDeque::from(
-			self.find_next_colors(0)
-				.into_iter()
-				.map(|c| (1, vec![c]))
-				.collect::<Vec<_>>(),
-		);
-		while let Some((i, instructions)) = queue.pop_front() {
-			if self.can_be_printed_with(&instructions) {
-				return instructions;
+		'outer: for l in 1..=self.0.len() {
+			let mut instructions = Vec::new();
+			for i in 0..l {
+				if let Some(color) = self.find_repeating_color(i, l) {
+					instructions.push(color);
+				} else {
+					continue 'outer;
+				}
 			}
-			self.find_next_colors(i).into_iter().for_each(|c| {
-				let mut instructions = instructions.clone();
-				instructions.push(c);
-				queue.push_back((i + 1, instructions));
-			});
+			return instructions;
 		}
 		unreachable!()
 	}
 
-	fn can_be_printed_with(&self, instructions: &[Color]) -> bool {
-		for (i, c) in self.0.iter().enumerate() {
-			let instruction = instructions[i % instructions.len()];
-			if c.is_some_and(|c| c != instruction) {
-				return false;
+	fn find_repeating_color(&self, offset: usize, size: usize) -> Option<Color> {
+		let mut current = None;
+		for i in (offset..self.0.len()).step_by(size) {
+			let new = self.0[i];
+			match (current, new) {
+				(None, _) => {
+					current = new;
+				}
+				(Some(current), Some(new)) if current != new => {
+					return None;
+				}
+				_ => {}
 			}
 		}
-		true
-	}
-
-	fn find_next_colors(&self, i: usize) -> Vec<Color> {
-		if i >= self.0.len() {
-			Vec::new()
-		} else if let Some(color) = self.0[i] {
-			vec![color]
-		} else {
-			Color::all().to_vec()
-		}
+		current.or(Some(Color::Red))
 	}
 }
 
@@ -117,6 +101,14 @@ impl FromStr for Barcode {
 
 fn parse_barcodes(input: &[u8]) -> Result<Vec<Barcode>> {
 	read_lines(input)
+}
+
+fn parse_barcode(input: &[u8]) -> Result<Barcode> {
+	BufReader::new(input)
+		.lines()
+		.map_while(std::result::Result::ok)
+		.collect::<String>()
+		.parse()
 }
 
 #[cfg(test)]
@@ -180,12 +172,6 @@ o??v???y
 	}
 
 	#[test]
-	fn can_be_printed_with1() {
-		let barcode: Barcode = "?rv".parse().unwrap();
-		assert!(barcode.can_be_printed_with(&[Violet, Red]));
-	}
-
-	#[test]
 	fn get_printing_instructions_single_color() {
 		let barcode: Barcode = "rrrr".parse().unwrap();
 		assert_eq!(barcode.get_printing_instructions(), vec![Red]);
@@ -246,5 +232,29 @@ o??v???y
 			.map(|i| i.len())
 			.sum();
 		assert_eq!(sum, 16);
+	}
+
+	#[test]
+	fn part2_example() {
+		let barcode = parse_barcode(
+			b"\
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+",
+		)
+		.unwrap();
+		assert_eq!(barcode.get_printing_instructions().len(), 16);
 	}
 }
